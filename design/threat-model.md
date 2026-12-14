@@ -17,7 +17,7 @@
 
 2. **Challenge replay, guessing, cross-ceremony confusion, or expiration bypass**
    - *Control:* `ChallengeId::generate` (`crates/laravel-rust-webauthn/src/store.rs`) draws 32 random bytes from the OS CSPRNG (`getrandom::fill`) and encodes them as canonical 43-character unpadded base64url. `ChallengeId::validate` enforces exact length and canonical decoding on both `FromStr` and `serde(try_from = "String")`.
-   - *Control:* `finish_registration`, `finish_authentication`, and `finish_discoverable_authentication` call `ChallengeStore::take_*` first so the pending record is atomically removed on the first attempt regardless of whether expiry or cryptographic verification succeeds. `MemoryChallengeStore` separates ceremony variants (`Registration`, `Authentication`, `Discoverable`) so a challenge from one ceremony cannot complete another, and rejects duplicate ID overwrites.
+   - *Control:* Stateful `finish_registration`, `finish_authentication`, and `finish_discoverable_authentication` call `ChallengeStore::take_*` first so the pending record is atomically removed on the first attempt regardless of whether expiry or cryptographic verification succeeds; callers using `*_stateless` methods must enforce single-use removal and expiration in their own storage layer. `MemoryChallengeStore` separates ceremony variants (`Registration`, `Authentication`, `Discoverable`) so a challenge from one ceremony cannot complete another, and rejects duplicate ID overwrites.
    - *Control:* `require_fresh` enforces exclusive expiration (`now >= expires_at` returns `ChallengeExpired`), and `MemoryChallengeStore::insert` rejects already-expired records (`expires_at <= now`).
 
 3. **Insecure origin or relying-party misconfiguration**

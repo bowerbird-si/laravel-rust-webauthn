@@ -188,6 +188,22 @@ fn authentication_rejects_bad_client_data_and_authenticator_data() {
     ));
 
     let disc_start = service.begin_discoverable_authentication().unwrap();
+    let cross_origin_disc = auth.assertion_with(&disc_start.options, 1, |data| {
+        data.cross_origin = true;
+    });
+    assert!(matches!(
+        service.finish_discoverable_authentication(
+            &disc_start.challenge_id,
+            &cross_origin_disc,
+            |user, cred| {
+                (user == enrollment.user_id && cred == enrollment.passkey.cred_id())
+                    .then(|| enrollment.passkey.clone())
+            }
+        ),
+        Err(WebAuthnError::VerificationFailed)
+    ));
+
+    let disc_start = service.begin_discoverable_authentication().unwrap();
     let top_origin_disc = auth.assertion_with(&disc_start.options, 1, |data| {
         data.top_origin = Some("https://parent.example.test".to_owned());
     });
