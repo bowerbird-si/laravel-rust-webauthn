@@ -4,7 +4,7 @@
 
 `laravel-rust-webauthn` provides W3C WebAuthn / FIDO2 passkey registration and authentication for Laravel for Rust 0.3 applications and framework-free Rust services, backed by `webauthn-rs` 0.6.
 
-Every registration and authentication completion performs full cryptographic verification through `webauthn-rs` (origin, RP ID hash, challenge binding, user presence/verification flags, COSE public key signature, credential counter/backup state) together with explicit credential type (`"public-key"`), user handle, and `crossOrigin` checks. The crate exposes no unverified `clientDataJSON`-only verification fallback.
+Passkey registration validates the challenge, origin, RP ID SHA-256 hash, UP/UV flags, and attested COSE public key structure through `webauthn-rs` 0.6 (`attestation: none` by default, so hardware authenticator provenance is not verified). Authentication verifies the COSE public key signature over `authData || SHA-256(clientDataJSON)` alongside challenge, origin, RP ID hash, UP/UV flags, and signature counter/backup state. Both ceremonies enforce `response.type_ == "public-key"` and the same-origin policy (`crossOrigin != true` and no `topOrigin` field). The crate exposes no unverified `clientDataJSON`-only verification fallback.
 
 ## Scope for v0.1.0
 

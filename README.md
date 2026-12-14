@@ -6,13 +6,18 @@
 
 W3C WebAuthn and FIDO2 passkey registration and authentication backed by `webauthn-rs` 0.6 for Laravel for Rust.
 
-Every registration and authentication completion runs full cryptographic verification through `webauthn-rs` (origin, RP ID SHA-256 hash, challenge binding, user presence/verification flags, COSE key signature, and counter state) alongside `type == "public-key"` and assertion `crossOrigin` checks, with atomic single-use challenge consumption and zero unverified fallback.
+Passkey registration validates the challenge, origin, RP ID SHA-256 hash, UP/UV flags, credential type, same-origin policy (`crossOrigin` / `topOrigin`), and attested COSE public key structure (`attestation: none` by default, so hardware authenticator provenance is not asserted). Authentication verifies the COSE public key signature over `authData || SHA-256(clientDataJSON)` alongside challenge, origin, RP ID hash, UP/UV flags, same-origin policy, and signature counter/backup state. Stateful `begin_*`/`finish_*` methods atomically consume single-use challenges via `ChallengeStore`, whereas `*_stateless` callers own persistence, single-use removal, and expiry. There is no unverified `clientDataJSON`-only fallback.
 
 ## Quick start
 
+> **Production note:** The route sketch below omits user authentication, browser-session binding of `challenge_id`, and database persistence. Before deploying, authenticate registration endpoints, bind `challenge_id` to the initiating browser session, and persist passkeys and updated counters in a database transaction; see [Security](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/security.md).
+
 ```toml
 [dependencies]
+laravel-rust = "0.3"
 laravel-rust-webauthn = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 ```
 
 ```rust

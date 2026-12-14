@@ -114,6 +114,7 @@ fn registration_rejects_bad_client_data_and_authenticator_data() {
         |data| data.origin = "https://other.example.test".to_owned(),
         |data| data.kind = "webauthn.get",
         |data| data.cross_origin = true,
+        |data| data.top_origin = Some("https://parent.example.test".to_owned()),
         |data| data.rp_id = "other.test".to_owned(),
         |data| data.flags &= !0x01,
         |data| data.flags &= !0x04,
@@ -144,6 +145,7 @@ fn authentication_rejects_bad_client_data_and_authenticator_data() {
         |data| data.origin = "https://example.test:444".to_owned(),
         |data| data.kind = "webauthn.create",
         |data| data.cross_origin = true,
+        |data| data.top_origin = Some("https://parent.example.test".to_owned()),
         |data| data.rp_id = "other.test".to_owned(),
         |data| data.flags &= !0x01,
         |data| data.flags &= !0x04,
@@ -162,6 +164,55 @@ fn authentication_rejects_bad_client_data_and_authenticator_data() {
             Err(WebAuthnError::ChallengeNotFound)
         ));
     }
+
+    // Reject topOrigin in discoverable authentication and outer credential type != "public-key" across all three ceremonies.
+    let reg_start = service
+        .begin_registration(Uuid::new_v4(), "alice", "Alice", None)
+        .unwrap();
+    let mut reg_auth = Authenticator::new(9);
+    let mut bad_reg = reg_auth.register(&reg_start.options);
+    bad_reg.type_ = "invalid".to_owned();
+    assert!(matches!(
+        service.finish_registration(&reg_start.challenge_id, &bad_reg),
+        Err(WebAuthnError::VerificationFailed)
+    ));
+
+    let auth_start = service
+        .begin_authentication(enrollment.user_id, std::slice::from_ref(&enrollment.passkey))
+        .unwrap();
+    let mut bad_auth = auth.assertion(&auth_start.options, 1);
+    bad_auth.type_ = "invalid".to_owned();
+    assert!(matches!(
+        service.finish_authentication(&auth_start.challenge_id, &bad_auth),
+        Err(WebAuthnError::VerificationFailed)
+    ));
+
+    let disc_start = service.begin_discoverable_authentication().unwrap();
+    let top_origin_disc = auth.assertion_with(&disc_start.options, 1, |data| {
+        data.top_origin = Some("https://parent.example.test".to_owned());
+    });
+    assert!(matches!(
+        service.finish_discoverable_authentication(
+            &disc_start.challenge_id,
+            &top_origin_disc,
+            |user, cred| {
+                (user == enrollment.user_id && cred == enrollment.passkey.cred_id())
+                    .then(|| enrollment.passkey.clone())
+            }
+        ),
+        Err(WebAuthnError::VerificationFailed)
+    ));
+
+    let disc_start = service.begin_discoverable_authentication().unwrap();
+    let mut bad_disc = auth.assertion(&disc_start.options, 1);
+    bad_disc.type_ = "invalid".to_owned();
+    assert!(matches!(
+        service.finish_discoverable_authentication(&disc_start.challenge_id, &bad_disc, |user, cred| {
+            (user == enrollment.user_id && cred == enrollment.passkey.cred_id())
+                .then(|| enrollment.passkey.clone())
+        }),
+        Err(WebAuthnError::VerificationFailed)
+    ));
 }
 
 #[test]

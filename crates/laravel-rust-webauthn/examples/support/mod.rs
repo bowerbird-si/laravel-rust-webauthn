@@ -41,6 +41,7 @@ pub struct CeremonyData {
     pub challenge: Vec<u8>,
     pub origin: String,
     pub cross_origin: bool,
+    pub top_origin: Option<String>,
     pub rp_id: String,
     pub flags: u8,
 }
@@ -52,19 +53,25 @@ impl CeremonyData {
             challenge: challenge.to_vec(),
             origin: ORIGIN.to_owned(),
             cross_origin: false,
+            top_origin: None,
             rp_id: rp_id.to_owned(),
             flags,
         }
     }
 
     fn client_data(&self) -> Vec<u8> {
-        serde_json::to_vec(&json!({
-            "type": self.kind,
-            "challenge": URL_SAFE_NO_PAD.encode(&self.challenge),
-            "origin": self.origin,
-            "crossOrigin": self.cross_origin,
-        }))
-        .unwrap()
+        let mut obj = serde_json::Map::new();
+        obj.insert("type".to_owned(), json!(self.kind));
+        obj.insert(
+            "challenge".to_owned(),
+            json!(URL_SAFE_NO_PAD.encode(&self.challenge)),
+        );
+        obj.insert("origin".to_owned(), json!(self.origin));
+        obj.insert("crossOrigin".to_owned(), json!(self.cross_origin));
+        if let Some(top_origin) = &self.top_origin {
+            obj.insert("topOrigin".to_owned(), json!(top_origin));
+        }
+        serde_json::to_vec(&serde_json::Value::Object(obj)).unwrap()
     }
 
     fn authenticator_data(&self, counter: u32) -> Vec<u8> {

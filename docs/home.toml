@@ -1,10 +1,10 @@
 tagline = "W3C WebAuthn and FIDO2 passkey registration and authentication backed by webauthn-rs for Laravel for Rust."
-lead = "Full cryptographic passkey registration attestation, targeted and discoverable authentication, atomic single-use challenge storage, and bounded Laravel 0.3 JSON helpers."
+lead = "Passkey registration (attestation: none by default) and cryptographic COSE assertion verification backed by webauthn-rs 0.6, with atomic single-use challenge storage and bounded Laravel 0.3 helpers."
 install = "cargo add laravel-rust-webauthn"
 
 [[feature]]
 title = "Backed by webauthn-rs 0.6"
-text = "Runs full cryptographic attestation and assertion checks (origin, RP ID hash, challenge, UP/UV flags, COSE key signature, and counter state) with explicit crossOrigin enforcement and zero unverified fallback."
+text = "Validates registration challenges, origins, RP ID hashes, UP/UV flags, and COSE keys (none attestation by default), verifies assertion COSE signatures and counters, and enforces same-origin crossOrigin/topOrigin rules."
 
 [[feature]]
 title = "Atomic Single-Use Challenges"

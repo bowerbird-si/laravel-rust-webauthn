@@ -10,9 +10,9 @@
 
 ## Threats and Implemented Controls
 
-1. **Forged credentials, unverified assertions, or `crossOrigin` iframe abuse**
-   - *Control:* The crate exposes no unverified `clientDataJSON`-only verification helper. `WebAuthnService` (`crates/laravel-rust-webauthn/src/service.rs`) delegates all registration and assertion cryptography (challenge binding, origin matching, RP ID SHA-256 hash, authenticator flags including UP/UV, COSE public key parsing, signature verification, and counter/backup checks) to `webauthn-rs` 0.6.
-   - *Control:* `verify_registration_stateless` additionally checks `response.type_ == "public-key"`. `verified_assertion` (called by both `verify_authentication_stateless` and `verify_discoverable_stateless` after `webauthn-rs` verifies the signature over `clientDataJSON`) enforces `response.type_ == "public-key"` and rejects `crossOrigin == true` (covering an omission in `webauthn-rs` 0.6.3 on assertions).
+1. **Forged credentials, unverified assertions, or cross-origin iframe abuse (`crossOrigin` / `topOrigin`)**
+   - *Control:* The crate exposes no unverified `clientDataJSON`-only verification helper. `WebAuthnService` (`crates/laravel-rust-webauthn/src/service.rs`) delegates registration and assertion validation to `webauthn-rs` 0.6: registration validates challenge binding, origin, RP ID SHA-256 hash, authenticator flags (UP/UV), and attested COSE public key structure (`attestation: none` by default, so empty attestation statements are permitted and hardware authenticator provenance is not asserted); authentication cryptographically verifies the COSE public key signature over `authData || SHA-256(clientDataJSON)` alongside challenge, origin, RP ID hash, UP/UV flags, and counter/backup checks.
+   - *Control:* `verify_registration_stateless` and `verified_assertion` (covering both targeted and discoverable assertions) enforce `response.type_ == "public-key"` and call `check_same_origin_client_data` after `webauthn-rs` verification to reject `crossOrigin == true` and any non-null `topOrigin` field (WebAuthn Level 3 same-origin policy).
    - *Control:* `verify_authentication_stateless` rejects assertions whose `response.get_user_unique_id()` disagrees with the expected `user_id` when both are present. `verify_discoverable_stateless` requires caller lookup to match both `(user_id, credential_id)` before cryptographic verification.
 
 2. **Challenge replay, guessing, cross-ceremony confusion, or expiration bypass**

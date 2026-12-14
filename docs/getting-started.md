@@ -7,7 +7,7 @@
 
 ## Installation
 
-Add `laravel-rust-webauthn` to your application:
+The Laravel route example below assumes an existing Laravel for Rust 0.3 application with `laravel-rust`, `serde` (`derive`), and `serde_json` in `Cargo.toml`. Add `laravel-rust-webauthn` alongside them:
 
 ```bash
 cargo add laravel-rust-webauthn

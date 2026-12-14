@@ -406,6 +406,7 @@ impl<S: ChallengeStore> WebAuthnService<S> {
         if response.type_ != "public-key" {
             return Err(WebAuthnError::VerificationFailed);
         }
+        check_same_origin_client_data(&response.response.client_data_json)?;
         Ok(passkey)
     }
 
@@ -548,18 +549,33 @@ fn verified_assertion(
     result: AuthenticationResult,
     user_id: Option<Uuid>,
 ) -> Result<VerifiedAssertion, WebAuthnError> {
+    if response.type_ != "public-key" {
+        return Err(WebAuthnError::VerificationFailed);
+    }
+    check_same_origin_client_data(&response.response.client_data_json)?;
+    Ok(VerifiedAssertion { user_id, result })
+}
+
+fn check_same_origin_client_data(client_data_json: &[u8]) -> Result<(), WebAuthnError> {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase")]
     struct Context {
         cross_origin: Option<bool>,
+        #[serde(default, deserialize_with = "present")]
+        top_origin: bool,
     }
 
-    // webauthn-rs 0.6 checks crossOrigin on registration. Enforce the same policy on
-    // assertions after the library has verified the signature over clientDataJSON.
-    let context: Context = serde_json::from_slice(&response.response.client_data_json)
-        .map_err(|_| WebAuthnError::VerificationFailed)?;
-    if response.type_ != "public-key" || context.cross_origin.unwrap_or(false) {
+    fn present<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+        let value = Option::<serde::de::IgnoredAny>::deserialize(deserializer)?;
+        Ok(value.is_some())
+    }
+
+    // Enforce the package's same-origin policy on both registration and assertion ceremonies:
+    // reject crossOrigin: true and reject any non-null topOrigin field (WebAuthn Level 3).
+    let context: Context =
+        serde_json::from_slice(client_data_json).map_err(|_| WebAuthnError::VerificationFailed)?;
+    if context.cross_origin.unwrap_or(false) || context.top_origin {
         return Err(WebAuthnError::VerificationFailed);
     }
-    Ok(VerifiedAssertion { user_id, result })
+    Ok(())
 }
