@@ -1,0 +1,82 @@
+tagline = "W3C WebAuthn and FIDO2 passkey registration and authentication backed by webauthn-rs for Laravel for Rust."
+lead = "Full cryptographic passkey registration attestation, targeted and discoverable authentication, atomic single-use challenge storage, and bounded Laravel 0.3 JSON helpers."
+install = "cargo add laravel-rust-webauthn"
+
+[[feature]]
+title = "Backed by webauthn-rs 0.6"
+text = "Runs full cryptographic attestation and assertion checks (origin, RP ID hash, challenge, UP/UV flags, COSE key signature, and counter state) with explicit crossOrigin enforcement and zero unverified fallback."
+
+[[feature]]
+title = "Atomic Single-Use Challenges"
+text = "Generates 32-byte OS-CSPRNG ChallengeId tokens with redacted Debug output, enforces bounded TTL and capacity limits, and consumes pending state atomically on first read."
+
+[[feature]]
+title = "Targeted & Discoverable Flows"
+text = "Supports passkey registration, targeted authentication, usernameless autofill sign-in, and stateless ceremony methods for custom Redis, SQL, or session storage."
+
+[[feature]]
+title = "Laravel 0.3 Bounded Helpers"
+text = "WebAuthnJson streams request bodies incrementally up to 64 KiB, rejects trailers and read errors, and returns non-cacheable JSON responses with Cache-Control: no-store."
+
+[[example]]
+title = "Wire Passkey Registration in Laravel"
+text = "Register WebAuthnService in the container, extract bounded credential payloads with WebAuthnJson, and emit Cache-Control: no-store responses."
+lang = "rust"
+code = """
+use laravel::{
+    Application,
+    container::Inject,
+    http::{Response, middleware::SpoofMethods},
+};
+use laravel_rust_webauthn::{
+    ChallengeId, RegisterPublicKeyCredential, Url, Uuid, WebAuthnConfig, WebAuthnService,
+    laravel::{WebAuthnJson, challenge_json_response, error_response, register_webauthn_service},
+};
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+struct FinishRegistration {
+    challenge_id: ChallengeId,
+    credential: RegisterPublicKeyCredential,
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = WebAuthnConfig::builder("example.com", Url::parse("https://example.com")?)
+        .with_rp_name("Example")
+        .build()?;
+    let service = WebAuthnService::new(config)?;
+
+    let _app = Application::configure()
+        .with_services(move |services| register_webauthn_service(services, service))
+        .with_middleware(|middleware, _| {
+            middleware.global.remove::<SpoofMethods>();
+        })
+        .with_routing(|routing, _| {
+            routing.routes(|router| {
+                router.post("/webauthn/register/start", start_registration);
+                router.post("/webauthn/register/finish", finish_registration);
+            });
+        })
+        .try_create()?;
+
+    Ok(())
+}
+
+async fn start_registration(service: Inject<WebAuthnService>) -> Response {
+    let user_id = Uuid::new_v4();
+    match service.begin_registration(user_id, "alice", "Alice", None) {
+        Ok(start) => challenge_json_response(&start),
+        Err(error) => error_response(&error),
+    }
+}
+
+async fn finish_registration(
+    service: Inject<WebAuthnService>,
+    WebAuthnJson(payload): WebAuthnJson<FinishRegistration>,
+) -> Response {
+    match service.finish_registration(&payload.challenge_id, &payload.credential) {
+        Ok(_registered) => challenge_json_response(&serde_json::json!({ "registered": true })),
+        Err(error) => error_response(&error),
+    }
+}
+"""

@@ -14,7 +14,33 @@ repository.workspace = true
 homepage.workspace = true
 authors.workspace = true
 
+[features]
+default = ["laravel"]
+laravel = ["dep:laravel-rust"]
+
 [dependencies]
+base64 = "0.22"
+getrandom = "0.4"
+laravel-rust = { version = "0.3", default-features = false, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+webauthn-rs = { version = "0.6", default-features = false, features = ["conditional-ui", "danger-allow-state-serialisation"] }
+webauthn-rs-proto = "0.6"
+
+[dev-dependencies]
+futures-util = "0.3"
+http-body = "1"
+http-body-util = "0.1"
+p256 = "0.14"
+serde_cbor_2 = "0.13"
+sha2 = "0.11"
+tokio = { version = "1", features = ["macros", "rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+[[example]]
+name = "laravel_route"
+required-features = ["laravel"]
 
 [lints]
 workspace = true

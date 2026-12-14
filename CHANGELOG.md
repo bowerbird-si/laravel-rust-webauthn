@@ -1,11 +1,16 @@
 # Changelog
 
-All notable changes to this package. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the package standards'
-versioning rules: while the version is `0.x`, a minor release may break, a patch never does.
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
 
-- The package scaffold.
+- `WebAuthnConfig` and `WebAuthnConfigBuilder` validating canonical DNS `rp_id`, strict `https://` origins (with explicit `.allow_insecure_localhost()` opt-in for `http://localhost`), bounded challenge TTL (`30..=900` s), and store capacity (`1..=1_000_000`).
+- `WebAuthnService` backed by `webauthn-rs` 0.6 supporting stateful and stateless passkey registration, targeted authentication, and discoverable (usernameless) authentication with `type == "public-key"`, assertion `crossOrigin` enforcement, and `VerifiedAssertion::apply_to` credential updates.
+- `ChallengeId` (32-byte OS-CSPRNG unpadded base64url token with redacted `Debug`), `ChallengeStore` trait, and bounded `MemoryChallengeStore` enforcing atomic single-use consumption and expiration sweeps.
+- Laravel for Rust 0.3 helpers (`laravel::WebAuthnJson`, `laravel::read_webauthn_json`, `laravel::challenge_json_response`, `laravel::error_response`, `laravel::register_webauthn_service`) behind the default `laravel` feature with incremental body capping (`DEFAULT_MAX_BODY_BYTES` = 64 KiB) and `Cache-Control: no-store`.
+- Threat model (`design/threat-model.md`), standalone `fuzz/` crate with three libFuzzer targets (`finish_registration`, `finish_authentication`, `challenge_store`) and 18 committed synthetic seeds, and runnable `quickstart` and `laravel_route` examples.

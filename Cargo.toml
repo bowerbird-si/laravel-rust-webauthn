@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,9 +12,6 @@ repository = "https://github.com/bowerbird-si/laravel-rust-webauthn"
 homepage = "https://oss.bowerbird.si/webauthn/"
 authors = ["Bowerbird SI"]
 
-[workspace.dependencies]
-# The framework, when a crate needs it (add `laravel-rust.workspace = true` to that crate):
-# laravel-rust = { version = "0.3", default-features = false }
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"

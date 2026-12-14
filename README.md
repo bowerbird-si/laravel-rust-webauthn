@@ -1,45 +1,106 @@
 # laravel-rust-webauthn
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webauthn/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webauthn/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/index.md) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webauthn/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webauthn/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/webauthn/) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-W3C WebAuthn and FIDO2 passkey registration and authentication backed by webauthn-rs for Laravel for Rust.
+W3C WebAuthn and FIDO2 passkey registration and authentication backed by `webauthn-rs` 0.6 for Laravel for Rust.
 
-**Status:** in development, not released yet.
+Every registration and authentication completion runs full cryptographic verification through `webauthn-rs` (origin, RP ID SHA-256 hash, challenge binding, user presence/verification flags, COSE key signature, and counter state) alongside `type == "public-key"` and assertion `crossOrigin` checks, with atomic single-use challenge consumption and zero unverified fallback.
 
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-webauthn = { git = "https://github.com/bowerbird-si/laravel-rust-webauthn" }
+laravel-rust-webauthn = "0.1"
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel::{
+    Application,
+    container::Inject,
+    http::{Response, middleware::SpoofMethods},
+};
+use laravel_rust_webauthn::{
+    ChallengeId, RegisterPublicKeyCredential, Url, Uuid, WebAuthnConfig, WebAuthnService,
+    laravel::{WebAuthnJson, challenge_json_response, error_response, register_webauthn_service},
+};
+use serde::Deserialize;
 
-fn main() {
-    println!("laravel-rust-webauthn {}", laravel_rust_webauthn::version());
+#[derive(Deserialize)]
+struct FinishRegistration {
+    challenge_id: ChallengeId,
+    credential: RegisterPublicKeyCredential,
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = WebAuthnConfig::builder("example.com", Url::parse("https://example.com")?)
+        .with_rp_name("Example")
+        .build()?;
+    let service = WebAuthnService::new(config)?;
+
+    let _app = Application::configure()
+        .with_services(move |services| register_webauthn_service(services, service))
+        .with_middleware(|middleware, _| {
+            middleware.global.remove::<SpoofMethods>();
+        })
+        .with_routing(|routing, _| {
+            routing.routes(|router| {
+                router.post("/webauthn/register/start", start_registration);
+                router.post("/webauthn/register/finish", finish_registration);
+            });
+        })
+        .try_create()?;
+
+    Ok(())
+}
+
+async fn start_registration(service: Inject<WebAuthnService>) -> Response {
+    let user_id = Uuid::new_v4();
+    match service.begin_registration(user_id, "alice", "Alice", None) {
+        Ok(start) => challenge_json_response(&start),
+        Err(error) => error_response(&error),
+    }
+}
+
+async fn finish_registration(
+    service: Inject<WebAuthnService>,
+    WebAuthnJson(payload): WebAuthnJson<FinishRegistration>,
+) -> Response {
+    match service.finish_registration(&payload.challenge_id, &payload.credential) {
+        Ok(_registered) => challenge_json_response(&serde_json::json!({ "registered": true })),
+        Err(error) => error_response(&error),
+    }
 }
 ```
 
-The same program is [`crates/laravel-rust-webauthn/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/crates/laravel-rust-webauthn/examples/quickstart.rs);
-CI builds and runs it.
+See [`crates/laravel-rust-webauthn/examples/laravel_route.rs`](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/crates/laravel-rust-webauthn/examples/laravel_route.rs) and the standalone end-to-end passkey walkthrough in [`crates/laravel-rust-webauthn/examples/quickstart.rs`](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/crates/laravel-rust-webauthn/examples/quickstart.rs); CI builds and runs both examples.
 
-## Installation and configuration
+For framework-free usage without `laravel-rust`:
 
-See the [guide](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/index.md).
+```toml
+[dependencies]
+laravel-rust-webauthn = { version = "0.1", default-features = false }
+```
+
+## Documentation
+
+- [Getting Started](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/getting-started.md) — installation, relying-party setup, and Laravel 0.3 routes
+- [Cookbook](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/cookbook.md) — discoverable passkeys, stateless ceremonies, custom body caps, and standalone usage
+- [Security](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/security.md) — session binding, counter updates, multi-process stores, and `SpoofMethods`
+- [Threat Model](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/design/threat-model.md) — assets, controls, and fuzzing targets
+- [Troubleshooting](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/troubleshooting.md) — common configuration, replay, and HTTP status issues
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webauthn` | none | — | — | 1.99 |
+| `laravel-rust-webauthn` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests (counted by `kit readme`)
+18 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -49,12 +110,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
 features. Contributions written with AI coding agents are welcome too; please say what you checked. Run
-`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](CONTRIBUTING.md). If you aren't
+`scripts/kit ci` before opening a pull request, and see [CONTRIBUTING.md](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/CONTRIBUTING.md). If you aren't
 sure, open an issue first.
 
 ## Credits
 
-Built for Laravel for Rust.
+Built for Laravel for Rust on top of `webauthn-rs`.
 
 ## Status and licence
 

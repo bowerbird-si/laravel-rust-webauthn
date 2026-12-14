@@ -1,0 +1,39 @@
+[package]
+name = "laravel-rust-webauthn-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+base64 = "0.22"
+laravel-rust-webauthn = { path = "../crates/laravel-rust-webauthn", default-features = false }
+libfuzzer-sys = "0.4"
+p256 = "0.14"
+serde = "1"
+serde_cbor_2 = "0.13"
+serde_json = "1"
+sha2 = "0.11"
+
+[[bin]]
+name = "finish_registration"
+path = "fuzz_targets/finish_registration.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "finish_authentication"
+path = "fuzz_targets/finish_authentication.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "challenge_store"
+path = "fuzz_targets/challenge_store.rs"
+test = false
+doc = false
+bench = false
