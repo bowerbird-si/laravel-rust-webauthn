@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - `WebAuthnConfig` and `WebAuthnConfigBuilder` validating canonical DNS `rp_id`, strict `https://` origins (with explicit `.allow_insecure_localhost()` opt-in for `http://localhost`), bounded challenge TTL (`30..=900` s), and store capacity (`1..=1_000_000`).
