@@ -14,8 +14,8 @@ Passkey registration validates the challenge, origin, RP ID SHA-256 hash, UP/UV 
 
 ```toml
 [dependencies]
-laravel-rust = "0.3"
-laravel-rust-webauthn = "0.1"
+laravel-rust = "0.4"
+laravel-rust-webauthn = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
@@ -85,7 +85,7 @@ For framework-free usage without `laravel-rust`:
 
 ```toml
 [dependencies]
-laravel-rust-webauthn = { version = "0.1", default-features = false }
+laravel-rust-webauthn = { version = "0.2", default-features = false }
 ```
 
 ## Documentation
@@ -101,7 +101,7 @@ laravel-rust-webauthn = { version = "0.1", default-features = false }
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webauthn` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
+| `laravel-rust-webauthn` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
@@ -109,6 +109,9 @@ laravel-rust-webauthn = { version = "0.1", default-features = false }
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-go-webauthn`](https://github.com/bowerbird-si/laravel-go-webauthn): the Go version of this package.
 <!-- /kit:related -->
 
 ## Contributing
