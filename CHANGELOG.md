@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+Requires `laravel-rust` 0.5 (was 0.4).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.5 (was 0.4).
+
+### Added
+
+- A Discord community badge, a "Questions and help" contact in the issue chooser and `SUPPORT.md`.
+
+### Fixed
+
+- The install lines and requirement lines in `README.md` and the guides name the current versions, and so do the guides' framework version mentions.
+
+### Migration from 0.2
+
+Update your dependencies in `Cargo.toml`.
+
+Before:
+
+```toml
+[dependencies]
+laravel-rust = "0.4"
+laravel-rust-webauthn = "0.2"
+```
+
+After:
+
+```toml
+[dependencies]
+laravel-rust = "0.5"
+laravel-rust-webauthn = "0.3"
+```
+
 ## [0.2.0] - 2026-12-17
 
 Requires `laravel-rust` 0.4 (was 0.3).

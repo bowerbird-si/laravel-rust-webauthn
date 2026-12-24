@@ -1,7 +1,7 @@
 # laravel-rust-webauthn
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webauthn/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webauthn/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-webauthn?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-webauthn) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-webauthn?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-webauthn) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-webauthn/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-webauthn/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-webauthn?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-webauthn) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-webauthn?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-webauthn) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 W3C WebAuthn and FIDO2 passkey registration and authentication backed by `webauthn-rs` 0.6 for Laravel for Rust.
@@ -14,8 +14,8 @@ Passkey registration validates the challenge, origin, RP ID SHA-256 hash, UP/UV 
 
 ```toml
 [dependencies]
-laravel-rust = "0.4"
-laravel-rust-webauthn = "0.2"
+laravel-rust = "0.5"
+laravel-rust-webauthn = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
@@ -85,12 +85,12 @@ For framework-free usage without `laravel-rust`:
 
 ```toml
 [dependencies]
-laravel-rust-webauthn = { version = "0.2", default-features = false }
+laravel-rust-webauthn = { version = "0.3", default-features = false }
 ```
 
 ## Documentation
 
-- [Getting Started](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/getting-started.md) — installation, relying-party setup, and Laravel 0.3 routes
+- [Getting Started](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/getting-started.md) — installation, relying-party setup, and Laravel 0.5 routes
 - [Cookbook](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/cookbook.md) — discoverable passkeys, stateless ceremonies, custom body caps, and standalone usage
 - [Security](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/security.md) — session binding, counter updates, multi-process stores, and `SpoofMethods`
 - [Threat Model](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/design/threat-model.md) — assets, controls, and fuzzing targets
@@ -101,7 +101,7 @@ laravel-rust-webauthn = { version = "0.2", default-features = false }
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webauthn` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-webauthn` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

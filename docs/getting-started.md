@@ -3,11 +3,11 @@
 ## Requirements
 
 - Rust **1.99** or newer (edition 2024)
-- Laravel for Rust **0.3** (enabled by default via the `laravel` feature; disable with `default-features = false` for standalone use)
+- Laravel for Rust **0.5** (enabled by default via the `laravel` feature; disable with `default-features = false` for standalone use)
 
 ## Installation
 
-The Laravel route example below assumes an existing Laravel for Rust 0.4 application with `laravel-rust`, `serde` (`derive`), and `serde_json` in `Cargo.toml`. Add `laravel-rust-webauthn` alongside them:
+The Laravel route example below assumes an existing Laravel for Rust 0.5 application with `laravel-rust`, `serde` (`derive`), and `serde_json` in `Cargo.toml`. Add `laravel-rust-webauthn` alongside them:
 
 ```bash
 cargo add laravel-rust-webauthn
