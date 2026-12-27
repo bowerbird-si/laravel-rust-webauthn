@@ -14,8 +14,8 @@ Passkey registration validates the challenge, origin, RP ID SHA-256 hash, UP/UV 
 
 ```toml
 [dependencies]
-laravel-rust = "0.5"
-laravel-rust-webauthn = "0.3"
+laravel-rust = "0.7"
+laravel-rust-webauthn = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
@@ -85,12 +85,12 @@ For framework-free usage without `laravel-rust`:
 
 ```toml
 [dependencies]
-laravel-rust-webauthn = { version = "0.3", default-features = false }
+laravel-rust-webauthn = { version = "0.4", default-features = false }
 ```
 
 ## Documentation
 
-- [Getting Started](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/getting-started.md) — installation, relying-party setup, and Laravel 0.5 routes
+- [Getting Started](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/getting-started.md) — installation, relying-party setup, and Laravel 0.7 routes
 - [Cookbook](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/cookbook.md) — discoverable passkeys, stateless ceremonies, custom body caps, and standalone usage
 - [Security](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/docs/security.md) — session binding, counter updates, multi-process stores, and `SpoofMethods`
 - [Threat Model](https://github.com/bowerbird-si/laravel-rust-webauthn/blob/main/design/threat-model.md) — assets, controls, and fuzzing targets
@@ -101,7 +101,7 @@ laravel-rust-webauthn = { version = "0.3", default-features = false }
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-webauthn` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-webauthn` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
